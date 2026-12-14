@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Что поесть — рулетка</title>
+<style>
+  /* ====== ТЕМЫ ====== */
+  body.dark {
+    background: #121417;
+    color: #f2f4f7;
+  }
+  body.light {
+    background: #f6f7f9;
+    color: #171a1f;
+  }
+  body.dark .surface { background: #1c2026; border-color: #2e3540; }
+  body.light .surface { background: #ffffff; border-color: #d9dee6; }
+  body.dark .surface2 { background: #242a32; border-color: #2e3540; }
+  body.light .surface2 { background: #eef1f5; border-color: #d9dee6; }
+  body.dark .mutedtext { color: #9aa4b2; }
+  body.light .mutedtext { color: #5c6674; }
+  body.dark .accentbg { background: #ffb347; color: #1a1a1a; }
+  body.light .accentbg { background: #ff9f1c; color: #1a1a1a; }
+  body.dark .dangertext { color: #ff6b6b; }
+  body.light .dangertext { color: #d64545; }
+  body.dark .oktext { color: #57d38c; }
+  body.light .oktext { color: #1f9d55; }
+
+  /* ====== БАЗА ====== */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px;
+    min-height: 100vh;
+    transition: background .25s, color .25s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 96px; }
+
+  /* ====== ШАПКА ====== */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0 16px; }
+  header h1 { font-size: 1.25rem; margin: 0; letter-spacing: .2px; }
+  .themebtn {
+    border: 1px solid #2e3540;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    min-height: 44px;
+    min-width: 44px;
+    background: #1c2026;
+    color: #f2f4f7;
+  }
+  body.light .themebtn { background: #ffffff; color: #171a1f; border-color: #d9dee6; }
+
+  /* ====== ВКЛАДКИ ====== */
+  .tabs { display: flex; gap: 8px; border-radius: 14px; padding: 6px; margin-bottom: 16px; border: 1px solid #2e3540; background: #1c2026; }
+  body.light .tabs { background: #ffffff; border-color: #d9dee6; }
+  .tabbtn {
+    flex: 1; background: transparent; border: none; font-size: 1rem; font-weight: 600;
+    padding: 12px 10px; border-radius: 10px; cursor: pointer; min-height: 48px;
+  }
+  body.dark .tabbtn { color: #9aa4b2; }
+  body.light .tabbtn { color: #5c6674; }
+  body.dark .tabbtn.active { background: #ffb347; color: #1a1a1a; }
+  body.light .tabbtn.active { background: #ff9f1c; color: #1a1a1a; }
+
+  /* ====== СЕКЦИИ ====== */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ====== КАРТОЧКА ====== */
+  .card { border: 1px solid #2e3540; border-radius: 16px; padding: 16px; background: #1c2026; }
+  body.light .card { background: #ffffff; border-color: #d9dee6; }
+
+  /* ====== ЧИПЫ ====== */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip {
+    border: 1px solid #2e3540; border-radius: 999px; padding: 8px 14px;
+    font-size: .95rem; cursor: pointer; min-height: 40px; user-select: none;
+    background: #1c2026; color: #f2f4f7;
+  }
+  body.light .chip { background: #ffffff; color: #171a1f; border-color: #d9dee6; }
+  body.dark .chip.active { background: #ffb347; color: #1a1a1a; border-color: #ffb347; }
+  body.light .chip.active { background: #ff9f1c; color: #1a1a1a; border-color: #ff9f1c; }
+  .hint { font-size: .85rem; margin-bottom: 8px; }
+  body.dark .hint { color: #9aa4b2; }
+  body.light .hint { color: #5c6674; }
+
+  /* ====== РЕЗУЛЬТАТ ====== */
+  .result { text-align: center; padding: 28px 12px; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .remoji { font-size: 3.5rem; line-height: 1; }
+  .rname { font-size: 1.9rem; font-weight: 800; line-height: 1.2; word-break: break-word; }
+  .rname.spinning { opacity: .85; }
+  .rtags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .tagbadge { border-radius: 999px; padding: 4px 10px; font-size: .8rem; background: #242a32; color: #9aa4b2; }
+  body.light .tagbadge { background: #eef1f5; color: #5c6674; }
+
+  /* ====== КНОПКИ ====== */
+  .btn { border: none; border-radius: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; padding: 14px 18px; min-height: 52px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  body.dark .btnprimary { background: #ffb347; color: #1a1a1a; font-size: 1.25rem; width: 100%; }
+  body.light .btnprimary { background: #ff9f1c; color: #1a1a1a; font-size: 1.25rem; width: 100%; }
+  .btnsecondary { border: 1px solid #2e3540; background: #242a32; color: #f2f4f7; }
+  body.light .btnsecondary { background: #eef1f5; color: #171a1f; border-color: #d9dee6; }
+  .btndanger { background: transparent; border: 1px solid #ff6b6b; color: #ff6b6b; }
+  body.light .btndanger { border-color: #d64545; color: #d64545; }
+  .btnrow { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btnrow .btn { flex: 1 1 140px; }
+  .spinarea { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+
+  /* ====== СООБЩЕНИЯ ====== */
+  .msg { border-radius: 12px; padding: 12px 14px; font-size: .95rem; margin-top: 12px; display: none; border: 1px solid transparent; }
+  .msg.show { display: block; }
+  .msg.warn { border-color: #ffb347; background: rgba(255,179,71,.12); }
+  .msg.error { border-color: #ff6b6b; background: rgba(255,107,107,.12); }
+  .msg.ok { border-color: #57d38c; background: rgba(87,211,140,.12); }
+  .msg .btn { margin-top: 10px; }
+
+  /* ====== СПИСОК БЛЮД ====== */
+  .dishlist { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  .dishitem { display: flex; align-items: center; gap: 12px; border: 1px solid #2e3540; border-radius: 14px; padding: 12px; background: #1c2026; }
+  body.light .dishitem { background: #ffffff; border-color: #d9dee6; }
+  .dishmoji { font-size: 1.6rem; line-height: 1; flex-shrink: 0; }
+  .dishinfo { flex: 1; min-width: 0; }
+  .dishname { font-weight: 700; font-size: 1.05rem; word-break: break-word; }
+  .dishmeta { font-size: .82rem; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  body.dark .dishmeta { color: #9aa4b2; }
+  body.light .dishmeta { color: #5c6674; }
+  .dishtags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .dishcount { font-size: .8rem; }
+  .dishdel { background: transparent; border: 1px solid #2e3540; border-radius: 10px; font-size: 1.1rem; cursor: pointer; min-height: 44px; min-width: 44px; flex-shrink: 0; }
+  body.dark .dishdel { color: #ff6b6b; }
+  body.light .dishdel { color: #d64545; border-color: #d9dee6; }
+
+  /* ====== ФОРМА ====== */
+  .formgrid { display: grid; gap: 10px; margin-top: 16px; }
+  .field label { display: block; font-size: .85rem; margin-bottom: 5px; }
+  body.dark .field label { color: #9aa4b2; }
+  body.light .field label { color: #5c6674; }
+  .field input {
+    width: 100%; border: 1px solid #2e3540; border-radius: 12px;
+    font-size: 1rem; padding: 13px 14px; min-height: 50px; outline: none;
+    background: #242a32; color: #f2f4f7;
+  }
+  body.light .field input { background: #eef1f5; color: #171a1f; border-color: #d9dee6; }
+  .field input:focus { border-color: #ffb347; }
+  .empty { text-align: center; padding: 28px 12px; font-size: 1rem; line-height: 1.5; }
+  body.dark .empty { color: #9aa4b2; }
+  body.light .empty { color: #5c6674; }
+
+  @media (max-width: 420px) {
+    .rname { font-size: 1.5rem; }
+    .remoji { font-size: 2.8rem; }
+    .wrap { padding: 12px 12px 80px; }
+  }
+</style>
+</head>
+<body class="dark">
+
+<div class="wrap">
+  <header>
+    <h1>🍽️ Что поесть — рулетка</h1>
+    <button class="themebtn" id="themeBtn" title="Переключить тему">🌙</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tabbtn active" id="tabRouletteBtn">Рулетка</button>
+    <button class="tabbtn" id="tabDishesBtn">Мои блюда</button>
+  </div>
+
+  <!-- РУЛЕТКА -->
+  <div class="section active" id="tabRoulette">
+    <div class="hint">Фильтр по тегам (можно выбрать несколько):</div>
+    <div class="chips" id="tagChips"></div>
+
+    <div class="card">
+      <div class="result">
+        <div class="remoji" id="resultEmoji">🎲</div>
+        <div class="rname" id="resultName">Нажмите «Крутить»</div>
+        <div class="rtags" id="resultTags"></div>
+      </div>
+
+      <div class="spinarea">
+        <button class="btn btnprimary" id="spinBtn">Крутить</button>
+        <div class="btnrow">
+          <button class="btn btnsecondary" id="againBtn" disabled>Ещё раз</button>
+          <button class="btn btnsecondary" id="noBtn" disabled>Не хочу</button>
+        </div>
+        <button class="btn btndanger" id="resetExclBtn" style="display:none">Сбросить исключения</button>
+      </div>
+
+      <div class="msg" id="rouletteMsg"></div>
+    </div>
+  </div>
+
+  <!-- МОИ БЛЮДА -->
+  <div class="section" id="tabDishes">
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:1.15rem;">Добавить блюдо</h2>
+      <div class="formgrid">
+        <div class="field">
+          <label>Название *</label>
+          <input type="text" id="dishName" maxlength="60" placeholder="Например, Хуанмэньцзи">
+        </div>
+        <div class="field">
+          <label>Эмодзи (необязательно)</label>
+          <input type="text" id="dishEmoji" maxlength="8" placeholder="🍜">
+        </div>
+        <div class="field">
+          <label>Теги через запятую</label>
+          <input type="text" id="dishTags" maxlength="120" placeholder="домашнее, быстро">
+        </div>
+        <button class="btn btnprimary" id="addDishBtn">Добавить</button>
+      </div>
+      <div class="msg" id="dishesMsg"></div>
+    </div>
+
+    <div class="dishlist" id="dishList"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   «Что поесть — рулетка»
+   state → save/load → render → spin → handlers
+   ========================================================= */
+
+var DB_KEY = "foodRouletteDB";
+var THEME_KEY = "theme";
+var COOLDOWN_DAYS = 12;
+var MAX_HISTORY = 20;
+var SPIN_DURATION = 1800;
+var SPIN_INTERVAL = 70;
+
+var DEFAULT_DISHES = [
+  { name: "Хуанмэньцзи",       emoji: "🍜", tags: ["домашнее", "быстро"] },
+  { name: "Говяжья лапша",     emoji: "🍜", tags: ["домашнее", "сытно"] },
+  { name: "Малатанг",          emoji: "🌶️", tags: ["острое", "сытно"] },
+  { name: "Лёгкая еда",        emoji: "🥗", tags: ["лёгкое", "быстро"] },
+  { name: "Пельмени",          emoji: "🥟", tags: ["домашнее", "сытно"] },
+  { name: "Борщ",              emoji: "🍲", tags: ["домашнее", "суп"] },
+  { name: "Пицца",             emoji: "🍕", tags: ["доставка", "сытно"] },
+  { name: "Суши",              emoji: "🍣", tags: ["доставка", "лёгкое"] },
+  { name: "Шаурма",            emoji: "🌯", tags: ["быстро", "сытно"] },
+  { name: "Омлет",             emoji: "🍳", tags: ["быстро", "завтрак"] },
+  { name: "Паста",             emoji: "🍝", tags: ["домашнее", "быстро"] },
+  { name: "Гречка с курицей",  emoji: "🍚", tags: ["домашнее", "бюджетное"] },
+  { name: "Салат",             emoji: "🥗", tags: ["лёгкое", "быстро"] },
+  { name: "Суп",               emoji: "🍲", tags: ["домашнее", "суп"] },
+  { name: "Картошка с мясом",  emoji: "🥔", tags: ["домашнее", "сытно"] },
+  { name: "Блины",             emoji: "🥞", tags: ["домашнее", "завтрак"] },
+  { name: "Творог",            emoji: "🧀", tags: ["лёгкое", "завтрак"] },
+  { name: "Бутерброды",        emoji: "🥪", tags: ["быстро", "бюджетное"] },
+  { name: "Рамен",             emoji: "🍜", tags: ["доставка", "сытно"] },
+  { name: "Плов",              emoji: "🍛", tags: ["домашнее", "сытно"] }
+];
+
+/* ===== STATE ===== */
+var state = {
+  dishes: [],
+  selectedTags: [],
+  excludedIds: [],
+  currentDish: null,
+  spinning: false
+};
+
+/* ===== УТИЛИТЫ ===== */
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function normalizeTags(str) {
+  return String(str || "").split(",").map(function(t) { return t.trim().toLowerCase(); }).filter(Boolean);
+}
+function normalizeName(str) {
+  return String(str || "").trim().toLowerCase();
+}
+function daysSince(iso) {
+  var t = new Date(iso).getTime();
+  if (isNaN(t)) return Infinity;
+  return (Date.now() - t) / (1000 * 60 * 60 * 24);
+}
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/* ===== SAVE / LOAD ===== */
+function save() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(state.dishes)); }
+  catch (e) { console.warn("save error", e); }
+}
+function load() {
+  var raw = null;
+  try { raw = localStorage.getItem(DB_KEY); } catch (e) { raw = null; }
+
+  if (raw) {
+    try {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        state.dishes = parsed.map(function(d) {
+          return {
+            id: d.id || uid(),
+            name: String(d.name || "Без названия"),
+            emoji: d.emoji || "🍽️",
+            tags: Array.isArray(d.tags) ? d.tags : [],
+            history: Array.isArray(d.history) ? d.history : []
+          };
+        });
+        return;
+      }
+    } catch (e) { console.warn("parse error", e); }
+  }
+
+  state.dishes = DEFAULT_DISHES.map(function(d) {
+    return { id: uid(), name: d.name, emoji: d.emoji, tags: d.tags.slice(), history: [] };
+  });
+  save();
+}
+
+/* ===== ТЕМА ===== */
+function loadTheme() {
+  var theme = "dark";
+  try { theme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
+  applyTheme(theme);
+}
+function applyTheme(theme) {
+  document.body.className = theme === "light" ? "light" : "dark";
+  document.getElementById("themeBtn").textContent = theme === "light" ? "☀️" : "🌙";
+}
+function toggleTheme() {
+  var next = document.body.className === "light" ? "dark" : "light";
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+}
+
+/* ===== СООБЩЕНИЯ ===== */
+function showMsg(id, text, type, buttonHtml) {
+  var el = document.getElementById(id);
+  el.className = "msg show " + (type || "warn");
+  el.innerHTML = text + (buttonHtml || "");
+}
+function hideMsg(id) {
+  var el = document.getElementById(id);
+  el.className = "msg";
+  el.innerHTML = "";
+}
+
+/* ===== ПУЛ ===== */
+function getPool() {
+  return state.dishes.filter(function(d) {
+    if (state.excludedIds.indexOf(d.id) >= 0) return false;
+    var recently = (d.history || []).some(function(h) { return daysSince(h) < COOLDOWN_DAYS; });
+    if (recently) return false;
+    if (state.selectedTags.length > 0) {
+      var hasTag = d.tags.some(function(t) { return state.selectedTags.indexOf(t) >= 0; });
+      if (!hasTag) return false;
+    }
+    return true;
+  });
+}
+
+/* ===== ЧИПЫ ===== */
+function renderTagChips() {
+  var container = document.getElementById("tagChips");
+  container.innerHTML = "";
+
+  var tagSet = {};
+  state.dishes.forEach(function(d) { d.tags.forEach(function(t) { tagSet[t] = true; }); });
+  var tags = Object.keys(tagSet).sort(function(a, b) { return a.localeCompare(b, "ru"); });
+
+  if (tags.length === 0) {
+    container.innerHTML = '<span class="hint">Тегов пока нет — добавьте блюда с тегами.</span>';
+    return;
+  }
+
+  tags.forEach(function(tag) {
+    var chip = document.createElement("button");
+    chip.className = "chip" + (state.selectedTags.indexOf(tag) >= 0 ? " active" : "");
+    chip.textContent = tag;
+    chip.addEventListener("click", function() {
+      if (state.spinning) return;
+      var idx = state.selectedTags.indexOf(tag);
+      if (idx >= 0) state.selectedTags.splice(idx, 1);
+      else state.selectedTags.push(tag);
+      renderTagChips();
+    });
+    container.appendChild(chip);
+  });
+}
+
+/* ===== РЕЗУЛЬТАТ ===== */
+function renderResult(dish, spinning) {
+  var emojiEl = document.getElementById("resultEmoji");
+  var nameEl = document.getElementById("resultName");
+  var tagsEl = document.getElementById("resultTags");
+
+  if (!dish) {
+    emojiEl.textContent = "🎲";
+    nameEl.textContent = "Нажмите «Крутить»";
+    nameEl.classList.remove("spinning");
+    tagsEl.innerHTML = "";
+    return;
+  }
+
+  emojiEl.textContent = dish.emoji || "🍽️";
+  nameEl.textContent = dish.name;
+  nameEl.classList.toggle("spinning", !!spinning);
+  tagsEl.innerHTML = (dish.tags || []).map(function(t) {
+    return '<span class="tagbadge">' + escapeHtml(t) + '</span>';
+  }).join("");
+}
+
+/* ===== СПИСОК БЛЮД ===== */
+function renderDishList() {
+  var list = document.getElementById("dishList");
+  list.innerHTML = "";
+
+  if (state.dishes.length === 0) {
+    list.innerHTML = '<div class="empty">Пока нет блюд.<br>Добавьте первое блюдо через форму выше.</div>';
+    return;
+  }
+
+  state.dishes.forEach(function(dish) {
+    var item = document.createElement("div");
+    item.className = "dishitem";
+
+    var count = (dish.history || []).length;
+    var tagsHtml = dish.tags.map(function(t) {
+      return '<span class="tagbadge">' + escapeHtml(t) + '</span>';
+    }).join("");
+
+    item.innerHTML =
+      '<div class="dishmoji">' + escapeHtml(dish.emoji || "🍽️") + '</div>' +
+      '<div class="dishinfo">' +
+        '<div class="dishname">' + escapeHtml(dish.name) + '</div>' +
+        '<div class="dishmeta">' +
+          '<div class="dishtags">' + tagsHtml + '</div>' +
+          '<span class="dishcount">выпадало ' + count + ' раз</span>' +
+        '</div>' +
+      '</div>' +
+      '<button class="dishdel" title="Удалить">🗑️</button>';
+
+    item.querySelector(".dishdel").addEventListener("click", function() {
+      if (state.spinning) return;
+      deleteDish(dish.id);
+    });
+
+    list.appendChild(item);
+  });
+}
+
+/* ===== КНОПКИ ===== */
+function renderButtons() {
+  var spinBtn = document.getElementById("spinBtn");
+  var againBtn = document.getElementById("againBtn");
+  var noBtn = document.getElementById("noBtn");
+  var resetExclBtn = document.getElementById("resetExclBtn");
+
+  var hasCurrent = !!state.currentDish;
+
+  spinBtn.disabled = state.spinning;
+  spinBtn.textContent = state.spinning ? "Крутим…" : "Крутить";
+  againBtn.disabled = state.spinning || !hasCurrent;
+  noBtn.disabled = state.spinning || !hasCurrent;
+
+  resetExclBtn.style.display = state.excludedIds.length > 0 ? "block" : "none";
+  resetExclBtn.disabled = state.spinning;
+}
+
+/* ===== ДОБАВИТЬ / УДАЛИТЬ ===== */
+function addDish() {
+  var nameInput = document.getElementById("dishName");
+  var emojiInput = document.getElementById("dishEmoji");
+  var tagsInput = document.getElementById("dishTags");
+
+  var name = nameInput.value.trim();
+  var emoji = emojiInput.value.trim() || "🍽️";
+  var tags = normalizeTags(tagsInput.value);
+
+  if (!name) {
+    showMsg("dishesMsg", "Введите название блюда.", "error");
+    nameInput.focus();
+    return;
+  }
+
+  var dup = state.dishes.some(function(d) {
+    return normalizeName(d.name) === normalizeName(name);
+  });
+  if (dup) {
+    showMsg("dishesMsg", "Блюдо с таким названием уже есть в базе.", "error");
+    nameInput.focus();
+    return;
+  }
+
+  state.dishes.push({ id: uid(), name: name, emoji: emoji, tags: tags, history: [] });
+  save();
+
+  nameInput.value = "";
+  emojiInput.value = "";
+  tagsInput.value = "";
+
+  renderTagChips();
+  renderDishList();
+  showMsg("dishesMsg", "Блюдо добавлено.", "ok");
+  nameInput.focus();
+}
+
+function deleteDish(id) {
+  var dish = null;
+  for (var i = 0; i < state.dishes.length; i++) {
+    if (state.dishes[i].id === id) { dish = state.dishes[i]; break; }
+  }
+  if (!dish) return;
+
+  state.dishes = state.dishes.filter(function(d) { return d.id !== id; });
+  state.excludedIds = state.excludedIds.filter(function(x) { return x !== id; });
+
+  if (state.currentDish && state.currentDish.id === id) {
+    state.currentDish = null;
+    renderResult(null);
+  }
+
+  var tagSet = {};
+  state.dishes.forEach(function(d) { d.tags.forEach(function(t) { tagSet[t] = true; }); });
+  state.selectedTags = state.selectedTags.filter(function(t) { return tagSet[t]; });
+
+  save();
+  renderTagChips();
+  renderDishList();
+  renderButtons();
+  showMsg("dishesMsg", "Блюдо удалено.", "warn");
+}
+
+/* ===== SPIN ===== */
+function spin() {
+  if (state.spinning) return;
+  hideMsg("rouletteMsg");
+  startSpin(true);
+}
+
+function startSpin(freshRound) {
+  if (state.spinning) return;
+  if (freshRound) state.excludedIds = [];
+
+  if (state.dishes.length === 0) {
+    showMsg("rouletteMsg", "В базе нет блюд. Добавьте блюда во вкладке «Мои блюда».", "warn");
+    return;
+  }
+
+  var pool = getPool();
+
+  if (pool.length === 0) {
+    var hasHistory = state.dishes.some(function(d) { return (d.history || []).length > 0; });
+    var hasExcluded = state.excludedIds.length > 0;
+
+    if (hasExcluded) {
+      showMsg(
+        "rouletteMsg",
+        "Все подходящие блюда исключены кнопкой «Не хочу». Сбросить исключения?",
+        "warn",
+        '<button class="btn btnsecondary" id="resetExclInline">Сбросить исключения</button>'
+      );
+      var b1 = document.getElementById("resetExclInline");
+      if (b1) b1.addEventListener("click", function() {
+        state.excludedIds = [];
+        hideMsg("rouletteMsg");
+        renderButtons();
+        startSpin(false);
+      });
+    } else if (hasHistory) {
+      showMsg(
+        "rouletteMsg",
+        "Все блюда недавно выпадали — сбросить историю?",
+        "warn",
+        '<button class="btn btnsecondary" id="resetHistoryInline">Сбросить историю</button>'
+      );
+      var b2 = document.getElementById("resetHistoryInline");
+      if (b2) b2.addEventListener("click", function() {
+        state.dishes.forEach(function(d) { d.history = []; });
+        save();
+        hideMsg("rouletteMsg");
+        renderDishList();
+        startSpin(false);
+      });
+    } else {
+      showMsg("rouletteMsg", "Нет блюд, подходящих под выбранные теги. Снимите фильтр или добавьте блюда.", "warn");
+    }
+    return;
+  }
+
+  state.spinning = true;
+  state.currentDish = null;
+  renderButtons();
+
+  var emojiEl = document.getElementById("resultEmoji");
+  var nameEl = document.getElementById("resultName");
+  var tagsEl = document.getElementById("resultTags");
+  tagsEl.innerHTML = "";
+  nameEl.classList.add("spinning");
+
+  var winner = pool[Math.floor(Math.random() * pool.length)];
+
+  var timer = setInterval(function() {
+    var random = pool[Math.floor(Math.random() * pool.length)];
+    emojiEl.textContent = random.emoji || "🍽️";
+    nameEl.textContent = random.name;
+  }, SPIN_INTERVAL);
+
+  setTimeout(function() {
+    clearInterval(timer);
+    state.spinning = false;
+
+    nameEl.classList.remove("spinning");
+    renderResult(winner);
+
+    var dish = null;
+    for (var i = 0; i < state.dishes.length; i++) {
+      if (state.dishes[i].id === winner.id) { dish = state.dishes[i]; break; }
+    }
+
+    if (dish) {
+      if (!Array.isArray(dish.history)) dish.history = [];
+      dish.history.push(new Date().toISOString());
+      if (dish.history.length > MAX_HISTORY) {
+        dish.history = dish.history.slice(-MAX_HISTORY);
+      }
+      save();
+    }
+
+    state.currentDish = dish || winner;
+    renderButtons();
+    renderDishList();
+  }, SPIN_DURATION);
+}
+
+/* ===== НЕ ХОЧУ ===== */
+function notWant() {
+  if (state.spinning || !state.currentDish) return;
+  var id = state.currentDish.id;
+  if (state.excludedIds.indexOf(id) < 0) state.excludedIds.push(id);
+  state.currentDish = null;
+  renderButtons();
+  startSpin(false);
+}
+
+/* ===== ЕЩЁ РАЗ ===== */
+function again() {
+  spin();
+}
+
+/* ===== ВКЛАДКИ ===== */
+function switchTab(name) {
+  var rBtn = document.getElementById("tabRouletteBtn");
+  var dBtn = document.getElementById("tabDishesBtn");
+  var rSec = document.getElementById("tabRoulette");
+  var dSec = document.getElementById("tabDishes");
+
+  if (name === "roulette") {
+    rBtn.classList.add("active");
+    dBtn.classList.remove("active");
+    rSec.classList.add("active");
+    dSec.classList.remove("active");
+  } else {
+    dBtn.classList.add("active");
+    rBtn.classList.remove("active");
+    dSec.classList.add("active");
+    rSec.classList.remove("active");
+  }
+}
+
+/* ===== INIT ===== */
+function init() {
+  load();
+  loadTheme();
+
+  renderTagChips();
+  renderDishList();
+  renderResult(null);
+  renderButtons();
+
+  document.getElementById("themeBtn").addEventListener("click", toggleTheme);
+  document.getElementById("tabRouletteBtn").addEventListener("click", function() { switchTab("roulette"); });
+  document.getElementById("tabDishesBtn").addEventListener("click", function() { switchTab("dishes"); });
+  document.getElementById("spinBtn").addEventListener("click", spin);
+  document.getElementById("againBtn").addEventListener("click", again);
+  document.getElementById("noBtn").addEventListener("click", notWant);
+  document.getElementById("resetExclBtn").addEventListener("click", function() {
+    state.excludedIds = [];
+    hideMsg("rouletteMsg");
+    renderButtons();
+    showMsg("rouletteMsg", "Исключения сброшены.", "ok");
+  });
+  document.getElementById("addDishBtn").addEventListener("click", addDish);
+  document.getElementById("dishName").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") addDish();
+  });
+}
+
+init();
+</script>
+</body>
+</html>
